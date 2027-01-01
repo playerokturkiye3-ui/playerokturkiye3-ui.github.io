@@ -1,436 +1,210 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Smart Glass Interface</title>
-  <style>
-    :root {
-      --bg-color: rgba(15, 17, 26, 0.75);
-      --text-color: #FFFFFF;
-      --accent-color: #00E5FF;
-      --accent-glow: rgba(0, 229, 255, 0.3);
-      --danger-color: #FF1744;
-      --glass-card: rgba(255, 255, 255, 0.08);
-      --glass-border: rgba(255, 255, 255, 0.15);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-      user-select: none;
-    }
-
-    body {
-      background-color: #050608;
-      color: var(--text-color);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      overflow: hidden;
-      position: relative;
-    }
-
-    /* Ambient background glow */
-    body::before {
-      content: '';
-      position: absolute;
-      width: 60vw;
-      height: 60vh;
-      background: linear-gradient(135deg, rgba(0, 229, 255, 0.15), rgba(121, 40, 202, 0.15));
-      filter: blur(100px);
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    /* Glass Surface Definition */
-    .glass-panel {
-      background: var(--bg-color);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border: 1px solid var(--glass-border);
-      border-top: 1px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-      border-radius: 28px;
-      z-index: 1;
-    }
-
-    #app-container {
-      width: 95vw;
-      height: 90vh;
-      max-width: 1200px;
-      max-height: 800px;
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      gap: 20px;
-      padding: 24px;
-      overflow: hidden;
-      position: relative;
-    }
-
-    /* Top Navigation Header */
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--glass-border);
-    }
-
-    .brand {
-      font-size: 1.5rem;
-      font-weight: bold;
-      letter-spacing: 1px;
-      color: var(--text-color);
-    }
-
-    .status-badge {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 16px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--glass-border);
-    }
-
-    .status-indicator {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background-color: var(--danger-color);
-      box-shadow: 0 0 10px var(--danger-color);
-    }
-
-    .status-indicator.connected {
-      background-color: #00E676;
-      box-shadow: 0 0 10px #00E676;
-    }
-
-    .action-btn {
-      background: var(--accent-color);
-      border: 1px solid var(--accent-color);
-      color: #000;
-      padding: 10px 20px;
-      border-radius: 14px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      backdrop-filter: blur(10px);
-    }
-
-    .action-btn:hover {
-      background: var(--accent-glow);
-      color: #FFF;
-      box-shadow: 0 0 20px var(--accent-glow);
-    }
-
-    .action-btn.secondary {
-      background: transparent;
-      color: var(--text-color);
-      border-color: var(--glass-border);
-    }
-
-    /* Main Content Area */
-    main {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-      padding: 24px;
-      overflow: hidden;
-      position: relative;
-      border-radius: 20px;
-      background: rgba(0, 0, 0, 0.2);
-    }
-
-    /* Video Feed Container */
-    #video-container {
-      position: relative;
-      border-radius: 20px;
-      overflow: hidden;
-      border: 1px solid var(--glass-border);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    video {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    .stream-label {
-      position: absolute;
-      top: 20px;
-      left: 20px;
-      background: rgba(0,0,0,0.6);
-      padding: 8px 16px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      pointer-events: none;
-    }
-
-    /* Metrics Panels */
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
-      width: 100%;
-    }
-
-    .metric-card {
-      background: var(--glass-card);
-      padding: 24px;
-      border-radius: 20px;
-      border: 1px solid var(--glass-border);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .metric-value {
-      font-size: 3rem;
-      font-weight: bold;
-      color: var(--accent-color);
-      text-shadow: 0 0 15px var(--accent-glow);
-    }
-
-    .metric-label {
-      font-size: 0.9rem;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      opacity: 0.7;
-    }
-
-    /* Bottom Control Bar */
-    footer {
-      display: flex;
-      gap: 15px;
-      align-items: center;
-      padding-top: 10px;
-    }
-
-    .icon-btn {
-      background: var(--glass-card);
-      border: 1px solid var(--glass-border);
-      color: var(--text-color);
-      padding: 16px;
-      border-radius: 18px;
-      font-size: 1.2rem;
-      font-weight: bold;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .icon-btn:hover {
-      background: rgba(255,255,255,0.15);
-    }
-
-    .disconnect-btn {
-      color: var(--text-color);
-      background: rgba(255, 23, 68, 0.15);
-      border-color: rgba(255, 23, 68, 0.4);
-    }
-    
-    .disconnect-btn:hover {
-      background: #FF1744;
-      color: #FFF;
-    }
-
-    @media (max-width: 768px) {
-      main {
-        grid-template-columns: 1fr;
-        grid-template-rows: 250px auto;
-        overflow-y: auto;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMART GLASSES CY01</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#120305;color:#ffe9ea;font:16px system-ui,sans-serif;padding:16px 16px 100px}
+h1{font:600 20px Unbounded,sans-serif;color:#ff3040;border-bottom:2px solid #ff3040;padding-bottom:12px}
+section{display:none;max-width:520px;margin:auto}
+section.on{display:block}
+.box{background:#230a0e;border:1px solid #5a151d;border-radius:14px;padding:14px;margin:12px 0}
+button,input,select,textarea,.file{width:100%;margin:6px 0;padding:13px;border-radius:10px;border:1px solid #7a1c27;background:#1a0608;color:#fff;font:inherit}
+button,.file{background:#b3121f;font-weight:700;display:block;text-align:center}
+video,img{width:100%;border-radius:10px;display:none}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:10px;background:#0c0203}
+nav button{background:#230a0e}
+nav button.on{background:#e0192a}
+#status{color:#ff9aa2}
+label input[type=checkbox]{width:auto;margin-right:8px}
+</style>
 </head>
 <body>
+<h1>SMART GLASSES CY01</h1>
+<p id="status">Сначала подключи очки по Bluetooth в настройках телефона.</p>
 
-  <div id="app-container" class="glass-panel">
-    
-    <!-- Top Navigation Header -->
-    <header>
-      <div class="brand">SK 01 // INTERFACE</div>
-      <div class="status-badge">
-        <span id="status-indicator" class="status-indicator"></span>
-        <span id="status-text">Очки не подключены</span>
-        <button id="disconnect-btn" class="action-btn disconnect-btn" style="display:none;">Выкл</button>
-      </div>
-      <button id="connect-btn" class="action-btn">Поиск</button>
-    </header>
-
-    <!-- Main Content Area -->
-    <main>
-      <div id="video-container">
-        <video id="video-feed" autoplay playsinline muted></video>
-        <div class="stream-label">Live Stream Active</div>
-      </div>
-
-      <div class="metrics-grid">
-        <div class="metric-card">
-          <span class="metric-value" id="battery-value">--%</span>
-          <span class="metric-label">Заряд</span>
-        </div>
-        <div class="metric-card">
-          <span class="metric-value" id="time-value">-- Ч</span>
-          <span class="metric-label">Остаток</span>
-        </div>
-      </div>
-    </main>
-
-    <!-- Bottom Action Bar -->
-    <footer>
-      <button class="icon-btn">Меню</button>
-      <button class="icon-btn">Настройки</button>
-      <button class="action-btn" style="flex-grow: 1;">ИИ Модуль</button>
-    </footer>
-
+<section id="menu" class="on">
+  <div class="box">
+    <button id="connect">Проверить микрофон очков</button>
+    <button id="bat">Узнать заряд</button>
+    <p>Заряд: <b id="level">неизвестно</b></p>
+    <p>Запись: <b>смотри индикатор на очках</b> (сайту это недоступно)</p>
   </div>
+  <div class="box">
+    <button id="cam">Камера очков</button>
+    <video id="video" autoplay playsinline muted></video>
+    <button id="snap">Сделать кадр</button>
+  </div>
+</section>
 
-  <script>
-    const connectBtn = document.getElementById('connect-btn');
-    const disconnectBtn = document.getElementById('disconnect-btn');
-    const statusIndicator = document.getElementById('status-indicator');
-    const statusText = document.getElementById('status-text');
-    const videoFeed = document.getElementById('video-feed');
-    const batteryValue = document.getElementById('battery-value');
-    const timeValue = document.getElementById('time-value');
+<section id="ai">
+  <div class="box">
+    <input id="key" type="password" placeholder="Ключ Gemini API">
+    <label class="file">Загрузить фото с очков<input id="photo" type="file" accept="image/*" hidden></label>
+    <img id="preview" alt="Фото с очков">
+    <label><input id="auto" type="checkbox">После фото сразу отправить ИИ (отвечает медленно)</label>
+  </div>
+  <div class="box">
+    <textarea id="q" rows="3" placeholder="Спроси Gemini"></textarea>
+    <button id="ask">Отправить</button>
+    <button id="mic">Говорить в микрофон очков</button>
+    <button id="what">Что передо мной?</button>
+    <button id="tr">Перевести текст на фото</button>
+    <p id="answer"></p>
+  </div>
+</section>
 
-    let bleDevice = null;
-    let bleServer = null;
-    let cameraStream = null;
+<section id="tts">
+  <div class="box">
+    <textarea id="text" rows="5" placeholder="Напиши текст"></textarea>
+    <select id="voice"></select>
+    <p>Скорость: <span id="rv">1</span></p>
+    <input id="rate" type="range" min="0.5" max="2" step="0.1" value="1">
+    <button id="say">Озвучить</button>
+    <button id="stop">Стоп</button>
+  </div>
+</section>
 
-    // UUIDs
-    const GENERIC_ACCESS = 'generic_access';
-    const BATTERY_SERVICE = 'battery_service';
-    const BATTERY_LEVEL = 'battery_level';
+<nav>
+  <button class="on" data-tab="menu">Меню</button>
+  <button data-tab="ai">ИИ</button>
+  <button data-tab="tts">Озвучка</button>
+</nav>
 
-    // Camera Stream Logic (Focused on Glass Hardware)
-    async function startCamera() {
-      try {
-        const devices = await navigator.mediaDevices.enumerateDevices();
-        const videoDevices = devices.filter(d => d.kind === 'videoinput');
-        const audioDevices = devices.filter(d => d.kind === 'audioinput');
+<script>
+const $ = id => document.getElementById(id);
+const MODEL = 'gemini-3.8-flash';
+// названия, по которым сайт узнаёт очки
+const GLASSES = /cy01|glass|heycyan|bluetooth/i;
+let image = null, micId = null, recorder = null;
+const status = t => $('status').textContent = t;
 
-        // Фильтруем устройства, исключая фронтальную камеру
-        const nonFrontDevices = videoDevices.filter(d => !d.label.toLowerCase().includes('front'));
-        let selectedVideoId = nonFrontDevices.length > 0 
-          ? nonFrontDevices[0].deviceId 
-          : (videoDevices.length > 0 ? videoDevices[0].deviceId : undefined);
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('section, nav button').forEach(e => e.classList.remove('on'));
+  b.classList.add('on');
+  $(b.dataset.tab).classList.add('on');
+});
 
-        let selectedAudioId = audioDevices.length > 0 ? audioDevices[0].deviceId : undefined;
+try { $('key').value = localStorage.getItem('key') || ''; } catch {}
+$('key').onchange = () => { try { localStorage.setItem('key', $('key').value.trim()); } catch {} };
 
-        const constraints = {
-          video: {
-            deviceId: selectedVideoId ? { exact: selectedVideoId } : undefined,
-            width: { ideal: 1920 },
-            height: { ideal: 1080 },
-            frameRate: { ideal: 30 }
-          },
-          audio: selectedAudioId ? { deviceId: { exact: selectedAudioId } } : true
-        };
+async function findMic() {
+  const s = await navigator.mediaDevices.getUserMedia({audio: true});
+  s.getTracks().forEach(t => t.stop());
+  const d = (await navigator.mediaDevices.enumerateDevices())
+    .find(d => d.kind === 'audioinput' && GLASSES.test(d.label));
+  micId = d ? d.deviceId : null;
+  status(d ? 'Очки найдены: ' + d.label : 'Микрофон очков не найден. Проверь Bluetooth.');
+  return micId;
+}
+navigator.mediaDevices.ondevicechange = () => micId = null;
+$('connect').onclick = () => findMic().catch(() => status('Разреши доступ к микрофону'));
 
-        cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
-        videoFeed.srcObject = cameraStream;
-      } catch (error) {
-        console.error('Camera stream error:', error);
-        statusText.innerText = 'Ошибка камеры';
-      }
-    }
+$('bat').onclick = async () => {
+  try {
+    const dev = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true, optionalServices: ['battery_service']});
+    const gatt = await dev.gatt.connect();
+    const service = await gatt.getPrimaryService('battery_service');
+    const ch = await service.getCharacteristic('battery_level');
+    $('level').textContent = (await ch.readValue()).getUint8(0) + '%';
+  } catch {
+    $('level').textContent = 'очки не отдают заряд сайту, смотри в HeyCyan';
+  }
+};
 
-    function stopCamera() {
-      if (cameraStream) {
-        cameraStream.getTracks().forEach(track => track.stop());
-        videoFeed.srcObject = null;
-      }
-    }
+// только камера очков, камера телефона никогда не открывается
+$('cam').onclick = async () => {
+  const d = (await navigator.mediaDevices.enumerateDevices())
+    .find(d => d.kind === 'videoinput' && /cy01|glass|heycyan/i.test(d.label));
+  if (!d) return status('Камера очков недоступна браузеру. Загрузи фото во вкладке ИИ.');
+  $('video').srcObject = await navigator.mediaDevices.getUserMedia(
+    {video: {deviceId: {exact: d.deviceId}}});
+  $('video').style.display = 'block';
+};
 
-    // Bluetooth / State Management
-    async function connectBLE() {
-      try {
-        statusText.innerText = 'Поиск устройств...';
-        
-        bleDevice = await navigator.bluetooth.requestDevice({
-          acceptAllDevices: true,
-          optionalServices: [GENERIC_ACCESS, BATTERY_SERVICE]
-        });
+function usePicture(source, w, h) {
+  const k = Math.min(1, 1280 / Math.max(w, h));
+  const c = document.createElement('canvas');
+  c.width = w * k; c.height = h * k;
+  c.getContext('2d').drawImage(source, 0, 0, c.width, c.height);
+  const url = c.toDataURL('image/jpeg', 0.85);
+  image = url.split(',')[1];
+  $('preview').src = url;
+  $('preview').style.display = 'block';
+  if ($('auto').checked) gemini('Опиши, что на фото, и ответь на вопросы, если они там есть.', null, true);
+}
+$('snap').onclick = () => {
+  const v = $('video');
+  if (!v.videoWidth) return status('Камера очков не включена');
+  usePicture(v, v.videoWidth, v.videoHeight);
+};
+$('photo').onchange = e => {
+  if (!e.target.files[0]) return;
+  const img = new Image();
+  img.onload = () => usePicture(img, img.width, img.height);
+  img.src = URL.createObjectURL(e.target.files[0]);
+  e.target.value = '';
+};
 
-        bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
+async function gemini(text, audio, slow) {
+  const key = $('key').value.trim();
+  if (!key) return status('Вставь ключ Gemini во вкладке ИИ');
+  const parts = [{text: text + ' Отвечай по-русски, коротко, без разметки.'}];
+  if (image) parts.push({inline_data: {mime_type: 'image/jpeg', data: image}});
+  if (audio) parts.push({inline_data: {mime_type: 'audio/wav', data: audio}});
+  $('answer').textContent = 'Думаю...';
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'x-goog-api-key': key},
+      body: JSON.stringify({contents: [{parts}]})
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error.message);
+    const a = j.candidates[0].content.parts.map(p => p.text || '').join('');
+    $('answer').textContent = a;
+    speak(a, slow);
+  } catch (e) {
+    $('answer').textContent = 'Ошибка: ' + e.message;
+  }
+}
+$('ask').onclick = () => gemini($('q').value || 'Привет');
+$('what').onclick = () => image ? gemini('Что передо мной?') : status('Сначала загрузи фото');
+$('tr').onclick = () => image ? gemini('Переведи весь текст на фото на русский.') : status('Сначала загрузи фото');
 
-        statusText.innerText = 'Подключение...';
-        bleServer = await bleDevice.gatt.connect();
+// перевод записи в WAV
+async function toWav(blob) {
+  const ac = new AudioContext();
+  const buf = await ac.decodeAudioData(await blob.arrayBuffer());
+  const d = buf.getChannelData(0), v = new DataView(new ArrayBuffer(44 + d.length * 2));
+  const str = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  const n = (o, x) => v.setUint32(o, x, true), m = (o, x) => v.setUint16(o, x, true);
+  str(0, 'RIFF'); n(4, 36 + d.length * 2); str(8, 'WAVEfmt '); n(16, 16); m(20, 1); m(22, 1);
+  n(24, buf.sampleRate); n(28, buf.sampleRate * 2); m(32, 2); m(34, 16); str(36, 'data'); n(40, d.length * 2);
+  d.forEach((x, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x)) * 32767, true));
+  ac.close();
+  return new Promise(res => {
+    const f = new FileReader();
+    f.onload = () => res(f.result.split(',')[1]);
+    f.readAsDataURL(new Blob([v]));
+  });
+}
 
-        updateUI(true);
-        startCamera();
-        readBattery();
-
-      } catch (error) {
-        console.error('BLE error:', error);
-        statusText.innerText = 'Ошибка подключения';
-        resetUI();
-      }
-    }
-
-    async function disconnectBLE() {
-      if (bleDevice && bleDevice.gatt.connected) {
-        bleDevice.gatt.disconnect();
-      }
-      resetUI();
-    }
-
-    async function readBattery() {
-      try {
-        const service = await bleServer.getPrimaryService(BATTERY_SERVICE);
-        const characteristic = await service.getCharacteristic(BATTERY_LEVEL);
-        const value = await characteristic.readValue();
-        const level = value.getUint8(0);
-        
-        batteryValue.innerText = level + '%';
-        const hoursLeft = (level * 0.15).toFixed(1);
-        timeValue.innerText = hoursLeft + ' Ч';
-        
-      } catch (error) {
-        batteryValue.innerText = 'N/A';
-        timeValue.innerText = '-- Ч';
-      }
-    }
-
-    function updateUI(state) {
-      if (state) {
-        statusIndicator.classList.add('connected');
-        statusText.innerText = `Подключение: ${bleDevice.name}`;
-        connectBtn.style.display = 'none';
-        disconnectBtn.style.display = 'block';
-      } else {
-        resetUI();
-      }
-    }
-
-    function resetUI() {
-      statusIndicator.classList.remove('connected');
-      statusText.innerText = 'Очки не подключены';
-      connectBtn.style.display = 'block';
-      disconnectBtn.style.display = 'none';
-      batteryValue.innerText = '--%';
-      timeValue.innerText = '-- Ч';
-      stopCamera();
-    }
-
-    function onDisconnected(event) {
-      resetUI();
-    }
-
-    // Event Listeners
-    connectBtn.addEventListener('click', connectBLE);
-    disconnectBtn.addEventListener('click', disconnectBLE);
-
-  </script>
-</body>
-</html>
+$('mic').onclick = async () => {
+  if (recorder) { recorder.stop(); return; }
+  if (!await findMic()) return;
+  const stream = await navigator.mediaDevices.getUserMedia({audio: {deviceId: {exact: micId}}});
+  const chunks = [];
+  recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = e => chunks.push(e.data);
+  recorder.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop());
+    recorder = null;
+    $('mic').textContent = 'Говорить в микрофон очков';
+    gemini('Ответь на вопрос из аудио.', await toWav(new Blob(chunks)), $('auto').checked);
+  };
+  recor
