@@ -315,14 +315,16 @@
     // Camera Stream Logic (Focused on Glass Hardware)
     async function startCamera() {
       try {
-        // Enumerate all media devices to identify glasses hardware
         const devices = await navigator.mediaDevices.enumerateDevices();
         const videoDevices = devices.filter(d => d.kind === 'videoinput');
         const audioDevices = devices.filter(d => d.kind === 'audioinput');
 
-        // Logic to prioritize devices often associated with external wearables or select explicit IDs
-        // If specific wearable ID isn't isolated via label, fallback to default but maintain constraints
-        let selectedVideoId = videoDevices.length > 0 ? videoDevices[0].deviceId : undefined;
+        // Фильтруем устройства, исключая фронтальную камеру
+        const nonFrontDevices = videoDevices.filter(d => !d.label.toLowerCase().includes('front'));
+        let selectedVideoId = nonFrontDevices.length > 0 
+          ? nonFrontDevices[0].deviceId 
+          : (videoDevices.length > 0 ? videoDevices[0].deviceId : undefined);
+
         let selectedAudioId = audioDevices.length > 0 ? audioDevices[0].deviceId : undefined;
 
         const constraints = {
@@ -391,7 +393,6 @@
         const level = value.getUint8(0);
         
         batteryValue.innerText = level + '%';
-        // Estimate remaining time based on typical consumption
         const hoursLeft = (level * 0.15).toFixed(1);
         timeValue.innerText = hoursLeft + ' Ч';
         
