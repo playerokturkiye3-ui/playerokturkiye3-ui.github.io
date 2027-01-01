@@ -6,19 +6,19 @@
 <title>SMART GLASSES CY01</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#120305;color:#ffe9ea;font:20px/1.4 system-ui,sans-serif;padding:0 14px 120px}
-h1{font-size:26px;color:#ff3040;text-align:center}
-#status{position:sticky;top:0;z-index:2;background:#3a0d13;padding:14px;border-radius:12px}
-section{display:none;max-width:600px;margin:auto}
+body{margin:0;background:#120305;color:#ffe9ea;font:15px/1.35 system-ui,sans-serif;padding:0 10px 80px}
+h1{font-size:18px;color:#ff3040;text-align:center}
+#status{position:sticky;top:0;z-index:2;background:#3a0d13;padding:8px;border-radius:8px}
+section{display:none;max-width:420px;margin:auto}
 section.on{display:block}
-button,input,select,textarea,.file{width:100%;min-height:64px;margin:7px 0;padding:14px;border-radius:16px;border:2px solid #7a1c27;background:#1a0608;color:#fff;font:inherit}
-button,.file{background:#b3121f;font-weight:700;display:block;text-align:center}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
-img{width:100%;border-radius:16px;display:none}
-.info{background:#230a0e;border-radius:16px;padding:14px;margin:10px 0}
-label input[type=checkbox]{width:28px;min-height:28px;vertical-align:middle;margin-right:10px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#0c0203}
-nav button{background:#230a0e;min-height:70px;margin:0}
+button,input,select,textarea{width:100%;min-height:40px;margin:4px 0;padding:8px;border-radius:10px;border:1px solid #7a1c27;background:#1a0608;color:#fff;font:inherit}
+button{background:#b3121f;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+img{width:100%;border-radius:10px;display:none}
+.info{display:block;background:#230a0e;border-radius:10px;padding:10px;margin:6px 0}
+label input[type=checkbox]{width:18px;min-height:18px;vertical-align:middle;margin-right:8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#0c0203}
+nav button{background:#230a0e;margin:0}
 nav button.on{background:#e0192a}
 </style>
 </head>
@@ -34,9 +34,11 @@ nav button.on{background:#e0192a}
     Аудио: <b id="as">не пишется</b><br>
     Файлы: <b id="files">?</b>
   </div>
+  <button id="live">Трансляция с очков</button>
+  <img id="preview" alt="Кадр с камеры очков">
   <div class="grid">
     <button id="shot">Фото в память</button>
-    <button id="look">Посмотреть камерой</button>
+    <button id="look">Один кадр</button>
     <button id="video">Начать видео</button>
     <button id="audio">Начать аудио</button>
     <button id="find">Найти очки</button>
@@ -44,23 +46,21 @@ nav button.on{background:#e0192a}
     <button id="bat">Обновить заряд</button>
     <button id="restart">Перезагрузить</button>
   </div>
-  <img id="preview" alt="Кадр с камеры очков">
 </section>
 
 <section id="ai">
   <input id="key" type="password" placeholder="Ключ Gemini API">
-  <label class="info" style="display:block"><input id="auto" type="checkbox">После фото сразу отправить ИИ (говорит медленно)</label>
+  <label class="info"><input id="auto" type="checkbox">После фото сразу отправить ИИ (говорит медленно)</label>
   <button id="what">Что передо мной?</button>
   <button id="tr">Перевести текст с камеры</button>
-  <label class="file">Загрузить фото с очков<input id="photo" type="file" accept="image/*" hidden></label>
-  <textarea id="q" rows="3" placeholder="Спроси Gemini про последнее фото"></textarea>
+  <textarea id="q" rows="3" placeholder="Спроси Gemini про последний кадр"></textarea>
   <button id="ask">Отправить</button>
   <button id="mic">Говорить в микрофон очков</button>
   <div class="info" id="answer">Здесь будет ответ</div>
 </section>
 
 <section id="tts">
-  <textarea id="text" rows="6" placeholder="Напиши текст"></textarea>
+  <textarea id="text" rows="5" placeholder="Напиши текст"></textarea>
   <select id="voice"></select>
   <p>Скорость: <b id="rv">1</b></p>
   <input id="rate" type="range" min="0.5" max="2" step="0.1" value="1">
@@ -92,7 +92,7 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
 /* ---------- связь с очками ---------- */
 let tx = null, buf = [], queue = Promise.resolve();
 let videoOn = false, audioOn = false;
-let waiting = false, asked = false, parts = [], timer, pending = null;
+let waiting = false, asked = false, parts = [], timer, pending = null, live = null;
 
 function crc(data) {
   let c = 0xFFFF;
@@ -123,7 +123,8 @@ click('connect', async () => {
     acceptAllDevices: true, optionalServices: [id('728')]});
   status('Подключаюсь...');
   dev.ongattserverdisconnected = () => {
-    tx = null; videoOn = audioOn = waiting = false; showRec();
+    tx = null; videoOn = audioOn = waiting = false;
+    stopLive(); showRec();
     status('Очки отключились');
   };
   const service = await (await dev.gatt.connect()).getPrimaryService(id('728'));
@@ -167,9 +168,10 @@ function handle(cmd, p) {
 
 /* ---------- камера очков ---------- */
 async function look(question = null) {
-  if (waiting) return;
   if (!tx) throw new Error('сначала подключи очки');
-  pending = question; waiting = true; asked = false; parts = [];
+  if (question) pending = question;
+  if (waiting) return;
+  waiting = true; asked = false; parts = [];
   status('Очки делают кадр...');
   await send(0x41, [2, 1, 6, 2, 2, 2]);
   timer = setTimeout(askThumb, 6000);
@@ -186,9 +188,21 @@ function finishThumb() {
   waiting = false;
   const start = parts.findIndex((b, i) => b === 0xFF && parts[i + 1] === 0xD8);
   if (start < 0) return status('Кадр не пришёл, попробуй ещё раз');
-  const blob = new Blob([new Uint8Array(parts.slice(start))], {type: 'image/jpeg'});
-  loadPicture(blob);
+  loadPicture(new Blob([new Uint8Array(parts.slice(start))], {type: 'image/jpeg'}));
 }
+
+/* ---------- трансляция ---------- */
+function stopLive() {
+  clearInterval(live);
+  live = null;
+  $('live').textContent = 'Трансляция с очков';
+}
+click('live', async () => {
+  if (live) return stopLive();
+  await look();
+  $('live').textContent = 'Стоп трансляцию';
+  live = setInterval(() => look().catch(stopLive), 2000);
+});
 
 /* ---------- кнопки управления ---------- */
 click('shot', async () => { await send(0x41, [2, 1, 1]); status('Команда «фото» отправлена'); });
@@ -198,7 +212,7 @@ click('audio', async () => { await send(0x41, [2, 1, audioOn ? 12 : 8]); audioOn
 click('find', () => send(0x41, [2, 1, 13]));
 click('count', () => send(0x41, [2, 4]));
 click('bat', () => send(0x42));
-click('restart', async () => { await send(0x41, [2, 1, 14]); });
+click('restart', () => send(0x41, [2, 1, 14]));
 
 /* ---------- фото и ИИ ---------- */
 let image = null;
@@ -209,16 +223,12 @@ function loadPicture(blob) {
     $('preview').src = reader.result;
     $('preview').style.display = 'block';
     status('Кадр получен');
-    const q = pending || ($('auto').checked ? 'Опиши, что на фото.' : null);
+    const q = pending || (!live && $('auto').checked ? 'Опиши, что на фото.' : null);
     pending = null;
     if (q) gemini(q, null, $('auto').checked);
   };
   reader.readAsDataURL(blob);
 }
-$('photo').onchange = e => {
-  if (e.target.files[0]) loadPicture(e.target.files[0]);
-  e.target.value = '';
-};
 
 try { $('key').value = localStorage.getItem('key') || ''; } catch {}
 $('key').onchange = () => { try { localStorage.setItem('key', $('key').value.trim()); } catch {} };
