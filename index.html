@@ -2,70 +2,70 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SMART GLASSES CY01</title>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#120305;color:#ffe9ea;font:16px system-ui,sans-serif;padding:16px 16px 100px}
-h1{font:600 20px Unbounded,sans-serif;color:#ff3040;border-bottom:2px solid #ff3040;padding-bottom:12px}
-section{display:none;max-width:520px;margin:auto}
+body{margin:0;background:#120305;color:#ffe9ea;font:20px/1.4 system-ui,sans-serif;padding:0 14px 120px}
+h1{font-size:26px;color:#ff3040;text-align:center}
+#status{position:sticky;top:0;z-index:2;background:#3a0d13;padding:14px;border-radius:12px}
+section{display:none;max-width:600px;margin:auto}
 section.on{display:block}
-.box{background:#230a0e;border:1px solid #5a151d;border-radius:14px;padding:14px;margin:12px 0}
-button,input,select,textarea,.file{width:100%;margin:6px 0;padding:13px;border-radius:10px;border:1px solid #7a1c27;background:#1a0608;color:#fff;font:inherit}
+button,input,select,textarea,.file{width:100%;min-height:64px;margin:7px 0;padding:14px;border-radius:16px;border:2px solid #7a1c27;background:#1a0608;color:#fff;font:inherit}
 button,.file{background:#b3121f;font-weight:700;display:block;text-align:center}
-video,img{width:100%;border-radius:10px;display:none}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:10px;background:#0c0203}
-nav button{background:#230a0e}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+img{width:100%;border-radius:16px;display:none}
+.info{background:#230a0e;border-radius:16px;padding:14px;margin:10px 0}
+label input[type=checkbox]{width:28px;min-height:28px;vertical-align:middle;margin-right:10px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#0c0203}
+nav button{background:#230a0e;min-height:70px;margin:0}
 nav button.on{background:#e0192a}
-#status{color:#ff9aa2}
-label input[type=checkbox]{width:auto;margin-right:8px}
 </style>
 </head>
 <body>
 <h1>SMART GLASSES CY01</h1>
-<p id="status">Сначала подключи очки по Bluetooth в настройках телефона.</p>
+<p id="status">Нажми «Подключить очки»</p>
 
 <section id="menu" class="on">
-  <div class="box">
-    <button id="connect">Проверить микрофон очков</button>
-    <button id="bat">Узнать заряд</button>
-    <p>Заряд: <b id="level">неизвестно</b></p>
-    <p>Запись: <b>смотри индикатор на очках</b> (сайту это недоступно)</p>
+  <button id="connect">Подключить очки</button>
+  <div class="info">
+    Заряд: <b id="level">?</b><br>
+    Видео: <b id="vs">не пишется</b><br>
+    Аудио: <b id="as">не пишется</b><br>
+    Файлы: <b id="files">?</b>
   </div>
-  <div class="box">
-    <button id="cam">Камера очков</button>
-    <video id="video" autoplay playsinline muted></video>
-    <button id="snap">Сделать кадр</button>
+  <div class="grid">
+    <button id="shot">Фото в память</button>
+    <button id="look">Посмотреть камерой</button>
+    <button id="video">Начать видео</button>
+    <button id="audio">Начать аудио</button>
+    <button id="find">Найти очки</button>
+    <button id="count">Сколько файлов</button>
+    <button id="bat">Обновить заряд</button>
+    <button id="restart">Перезагрузить</button>
   </div>
+  <img id="preview" alt="Кадр с камеры очков">
 </section>
 
 <section id="ai">
-  <div class="box">
-    <input id="key" type="password" placeholder="Ключ Gemini API">
-    <label class="file">Загрузить фото с очков<input id="photo" type="file" accept="image/*" hidden></label>
-    <img id="preview" alt="Фото с очков">
-    <label><input id="auto" type="checkbox">После фото сразу отправить ИИ (отвечает медленно)</label>
-  </div>
-  <div class="box">
-    <textarea id="q" rows="3" placeholder="Спроси Gemini"></textarea>
-    <button id="ask">Отправить</button>
-    <button id="mic">Говорить в микрофон очков</button>
-    <button id="what">Что передо мной?</button>
-    <button id="tr">Перевести текст на фото</button>
-    <p id="answer"></p>
-  </div>
+  <input id="key" type="password" placeholder="Ключ Gemini API">
+  <label class="info" style="display:block"><input id="auto" type="checkbox">После фото сразу отправить ИИ (говорит медленно)</label>
+  <button id="what">Что передо мной?</button>
+  <button id="tr">Перевести текст с камеры</button>
+  <label class="file">Загрузить фото с очков<input id="photo" type="file" accept="image/*" hidden></label>
+  <textarea id="q" rows="3" placeholder="Спроси Gemini про последнее фото"></textarea>
+  <button id="ask">Отправить</button>
+  <button id="mic">Говорить в микрофон очков</button>
+  <div class="info" id="answer">Здесь будет ответ</div>
 </section>
 
 <section id="tts">
-  <div class="box">
-    <textarea id="text" rows="5" placeholder="Напиши текст"></textarea>
-    <select id="voice"></select>
-    <p>Скорость: <span id="rv">1</span></p>
-    <input id="rate" type="range" min="0.5" max="2" step="0.1" value="1">
-    <button id="say">Озвучить</button>
-    <button id="stop">Стоп</button>
-  </div>
+  <textarea id="text" rows="6" placeholder="Напиши текст"></textarea>
+  <select id="voice"></select>
+  <p>Скорость: <b id="rv">1</b></p>
+  <input id="rate" type="range" min="0.5" max="2" step="0.1" value="1">
+  <button id="say">Озвучить</button>
+  <button id="stop">Стоп</button>
 </section>
 
 <nav>
@@ -77,10 +77,11 @@ label input[type=checkbox]{width:auto;margin-right:8px}
 <script>
 const $ = id => document.getElementById(id);
 const MODEL = 'gemini-3.8-flash';
-// названия, по которым сайт узнаёт очки
-const GLASSES = /cy01|glass|heycyan|bluetooth/i;
-let image = null, micId = null, recorder = null;
+const id = x => `de5bf${x}-d711-4e47-af26-65e3012a5dc7`;
 const status = t => $('status').textContent = t;
+const click = (el, fn) => $(el).onclick = async () => {
+  try { await fn(); } catch (e) { status('Ошибка: ' + e.message); }
+};
 
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('section, nav button').forEach(e => e.classList.remove('on'));
@@ -88,115 +89,197 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   $(b.dataset.tab).classList.add('on');
 });
 
-try { $('key').value = localStorage.getItem('key') || ''; } catch {}
-$('key').onchange = () => { try { localStorage.setItem('key', $('key').value.trim()); } catch {} };
+/* ---------- связь с очками ---------- */
+let tx = null, buf = [], queue = Promise.resolve();
+let videoOn = false, audioOn = false;
+let waiting = false, asked = false, parts = [], timer, pending = null;
 
-async function findMic() {
-  const s = await navigator.mediaDevices.getUserMedia({audio: true});
-  s.getTracks().forEach(t => t.stop());
-  const d = (await navigator.mediaDevices.enumerateDevices())
-    .find(d => d.kind === 'audioinput' && GLASSES.test(d.label));
-  micId = d ? d.deviceId : null;
-  status(d ? 'Очки найдены: ' + d.label : 'Микрофон очков не найден. Проверь Bluetooth.');
-  return micId;
-}
-navigator.mediaDevices.ondevicechange = () => micId = null;
-$('connect').onclick = () => findMic().catch(() => status('Разреши доступ к микрофону'));
-
-$('bat').onclick = async () => {
-  try {
-    const dev = await navigator.bluetooth.requestDevice({
-      acceptAllDevices: true, optionalServices: ['battery_service']});
-    const gatt = await dev.gatt.connect();
-    const service = await gatt.getPrimaryService('battery_service');
-    const ch = await service.getCharacteristic('battery_level');
-    $('level').textContent = (await ch.readValue()).getUint8(0) + '%';
-  } catch {
-    $('level').textContent = 'очки не отдают заряд сайту, смотри в HeyCyan';
+function crc(data) {
+  let c = 0xFFFF;
+  for (const b of data) {
+    c ^= b;
+    for (let i = 0; i < 8; i++) c = c & 1 ? (c >> 1) ^ 0xA001 : c >> 1;
   }
-};
-
-// только камера очков, камера телефона никогда не открывается
-$('cam').onclick = async () => {
-  const d = (await navigator.mediaDevices.enumerateDevices())
-    .find(d => d.kind === 'videoinput' && /cy01|glass|heycyan/i.test(d.label));
-  if (!d) return status('Камера очков недоступна браузеру. Загрузи фото во вкладке ИИ.');
-  $('video').srcObject = await navigator.mediaDevices.getUserMedia(
-    {video: {deviceId: {exact: d.deviceId}}});
-  $('video').style.display = 'block';
-};
-
-function usePicture(source, w, h) {
-  const k = Math.min(1, 1280 / Math.max(w, h));
-  const c = document.createElement('canvas');
-  c.width = w * k; c.height = h * k;
-  c.getContext('2d').drawImage(source, 0, 0, c.width, c.height);
-  const url = c.toDataURL('image/jpeg', 0.85);
-  image = url.split(',')[1];
-  $('preview').src = url;
-  $('preview').style.display = 'block';
-  if ($('auto').checked) gemini('Опиши, что на фото, и ответь на вопросы, если они там есть.', null, true);
+  return c;
 }
-$('snap').onclick = () => {
-  const v = $('video');
-  if (!v.videoWidth) return status('Камера очков не включена');
-  usePicture(v, v.videoWidth, v.videoHeight);
-};
+function send(cmd, data = []) {
+  if (!tx) throw new Error('сначала подключи очки');
+  const c = crc(data), n = data.length;
+  const packet = new Uint8Array([0xBC, cmd, n & 255, n >> 8, c & 255, c >> 8, ...data]);
+  queue = queue.catch(() => {}).then(() => tx.writeValueWithoutResponse(packet));
+  return queue;
+}
+function showRec() {
+  $('vs').textContent = videoOn ? '● ИДЁТ ЗАПИСЬ' : 'не пишется';
+  $('as').textContent = audioOn ? '● ИДЁТ ЗАПИСЬ' : 'не пишется';
+  $('video').textContent = videoOn ? 'Стоп видео' : 'Начать видео';
+  $('audio').textContent = audioOn ? 'Стоп аудио' : 'Начать аудио';
+}
+const level = (v, charging) => $('level').textContent = v + '%' + (charging ? ' (заряжаются)' : '');
+
+click('connect', async () => {
+  if (!navigator.bluetooth) throw new Error('открой в Chrome на Android');
+  const dev = await navigator.bluetooth.requestDevice({
+    acceptAllDevices: true, optionalServices: [id('728')]});
+  status('Подключаюсь...');
+  dev.ongattserverdisconnected = () => {
+    tx = null; videoOn = audioOn = waiting = false; showRec();
+    status('Очки отключились');
+  };
+  const service = await (await dev.gatt.connect()).getPrimaryService(id('728'));
+  const rx = await service.getCharacteristic(id('729'));
+  rx.addEventListener('characteristicvaluechanged', onData);
+  await rx.startNotifications();
+  tx = await service.getCharacteristic(id('72a'));
+  buf = [];
+  const t = Math.floor(Date.now() / 1000);
+  await send(0x40, [t & 255, (t >> 8) & 255, (t >> 16) & 255, (t >>> 24) & 255]);
+  await send(0x42);
+  status('Очки подключены: ' + dev.name);
+});
+
+function onData(e) {
+  const bytes = new Uint8Array(e.target.value.buffer);
+  if (!buf.length && bytes[0] !== 0xBC) return;
+  buf.push(...bytes);
+  while (buf.length >= 6 && buf[0] === 0xBC) {
+    const n = buf[2] | (buf[3] << 8);
+    if (buf.length < 6 + n) return;
+    handle(buf[1], buf.slice(6, 6 + n));
+    buf = buf.slice(6 + n);
+  }
+  if (buf.length && buf[0] !== 0xBC) buf = [];
+}
+function handle(cmd, p) {
+  if (cmd === 0x42) level(p[0], p[1]);
+  if (cmd === 0x73 && p[0] === 5) level(p[1], p[2]);
+  if (cmd === 0x73 && p[0] === 2 && waiting) askThumb();
+  if (cmd === 0x41 && p[0] === 2 && p[1] === 4 && p.length >= 8)
+    $('files').textContent = `фото ${p[2] | p[3] << 8}, видео ${p[4] | p[5] << 8}, аудио ${p[6] | p[7] << 8}`;
+  if (cmd === 0xFD && waiting) {
+    clearTimeout(timer);
+    parts.push(...p.slice(5));
+    const total = p[1] | p[2] << 8, index = p[3] | p[4] << 8;
+    if (index + 1 >= total) finishThumb();
+    else timer = setTimeout(finishThumb, 3000);
+  }
+}
+
+/* ---------- камера очков ---------- */
+async function look(question = null) {
+  if (waiting) return;
+  if (!tx) throw new Error('сначала подключи очки');
+  pending = question; waiting = true; asked = false; parts = [];
+  status('Очки делают кадр...');
+  await send(0x41, [2, 1, 6, 2, 2, 2]);
+  timer = setTimeout(askThumb, 6000);
+}
+function askThumb() {
+  if (!waiting || asked) return;
+  asked = true;
+  clearTimeout(timer);
+  send(0xFD);
+  timer = setTimeout(finishThumb, 8000);
+}
+function finishThumb() {
+  clearTimeout(timer);
+  waiting = false;
+  const start = parts.findIndex((b, i) => b === 0xFF && parts[i + 1] === 0xD8);
+  if (start < 0) return status('Кадр не пришёл, попробуй ещё раз');
+  const blob = new Blob([new Uint8Array(parts.slice(start))], {type: 'image/jpeg'});
+  loadPicture(blob);
+}
+
+/* ---------- кнопки управления ---------- */
+click('shot', async () => { await send(0x41, [2, 1, 1]); status('Команда «фото» отправлена'); });
+click('look', () => look());
+click('video', async () => { await send(0x41, [2, 1, videoOn ? 3 : 2]); videoOn = !videoOn; showRec(); });
+click('audio', async () => { await send(0x41, [2, 1, audioOn ? 12 : 8]); audioOn = !audioOn; showRec(); });
+click('find', () => send(0x41, [2, 1, 13]));
+click('count', () => send(0x41, [2, 4]));
+click('bat', () => send(0x42));
+click('restart', async () => { await send(0x41, [2, 1, 14]); });
+
+/* ---------- фото и ИИ ---------- */
+let image = null;
+function loadPicture(blob) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    image = reader.result.split(',')[1];
+    $('preview').src = reader.result;
+    $('preview').style.display = 'block';
+    status('Кадр получен');
+    const q = pending || ($('auto').checked ? 'Опиши, что на фото.' : null);
+    pending = null;
+    if (q) gemini(q, null, $('auto').checked);
+  };
+  reader.readAsDataURL(blob);
+}
 $('photo').onchange = e => {
-  if (!e.target.files[0]) return;
-  const img = new Image();
-  img.onload = () => usePicture(img, img.width, img.height);
-  img.src = URL.createObjectURL(e.target.files[0]);
+  if (e.target.files[0]) loadPicture(e.target.files[0]);
   e.target.value = '';
 };
+
+try { $('key').value = localStorage.getItem('key') || ''; } catch {}
+$('key').onchange = () => { try { localStorage.setItem('key', $('key').value.trim()); } catch {} };
 
 async function gemini(text, audio, slow) {
   const key = $('key').value.trim();
   if (!key) return status('Вставь ключ Gemini во вкладке ИИ');
-  const parts = [{text: text + ' Отвечай по-русски, коротко, без разметки.'}];
-  if (image) parts.push({inline_data: {mime_type: 'image/jpeg', data: image}});
-  if (audio) parts.push({inline_data: {mime_type: 'audio/wav', data: audio}});
+  const content = [{text: text + ' Отвечай по-русски, коротко, без разметки.'}];
+  if (image) content.push({inline_data: {mime_type: 'image/jpeg', data: image}});
+  if (audio) content.push({inline_data: {mime_type: 'audio/wav', data: audio}});
   $('answer').textContent = 'Думаю...';
   try {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
       method: 'POST',
       headers: {'Content-Type': 'application/json', 'x-goog-api-key': key},
-      body: JSON.stringify({contents: [{parts}]})
+      body: JSON.stringify({contents: [{parts: content}]})
     });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error.message);
     const a = j.candidates[0].content.parts.map(p => p.text || '').join('');
     $('answer').textContent = a;
+    status('Gemini ответил (вкладка ИИ)');
     speak(a, slow);
   } catch (e) {
     $('answer').textContent = 'Ошибка: ' + e.message;
   }
 }
-$('ask').onclick = () => gemini($('q').value || 'Привет');
-$('what').onclick = () => image ? gemini('Что передо мной?') : status('Сначала загрузи фото');
-$('tr').onclick = () => image ? gemini('Переведи весь текст на фото на русский.') : status('Сначала загрузи фото');
+click('ask', () => gemini($('q').value || 'Что на фото?', null, $('auto').checked));
+click('what', () => look('Что передо мной?'));
+click('tr', () => look('Переведи весь текст на фото на русский.'));
 
-// перевод записи в WAV
+/* ---------- микрофон очков ---------- */
+async function findMic() {
+  const s = await navigator.mediaDevices.getUserMedia({audio: true});
+  s.getTracks().forEach(t => t.stop());
+  const d = (await navigator.mediaDevices.enumerateDevices())
+    .find(d => d.kind === 'audioinput' && /cy01|glass|heycyan|bluetooth/i.test(d.label));
+  if (!d) status('Звук очков не найден. Подключи их как наушники в настройках Bluetooth.');
+  return d && d.deviceId;
+}
 async function toWav(blob) {
   const ac = new AudioContext();
-  const buf = await ac.decodeAudioData(await blob.arrayBuffer());
-  const d = buf.getChannelData(0), v = new DataView(new ArrayBuffer(44 + d.length * 2));
+  const a = await ac.decodeAudioData(await blob.arrayBuffer());
+  const d = a.getChannelData(0), v = new DataView(new ArrayBuffer(44 + d.length * 2));
   const str = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
   const n = (o, x) => v.setUint32(o, x, true), m = (o, x) => v.setUint16(o, x, true);
   str(0, 'RIFF'); n(4, 36 + d.length * 2); str(8, 'WAVEfmt '); n(16, 16); m(20, 1); m(22, 1);
-  n(24, buf.sampleRate); n(28, buf.sampleRate * 2); m(32, 2); m(34, 16); str(36, 'data'); n(40, d.length * 2);
+  n(24, a.sampleRate); n(28, a.sampleRate * 2); m(32, 2); m(34, 16); str(36, 'data'); n(40, d.length * 2);
   d.forEach((x, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x)) * 32767, true));
   ac.close();
-  return new Promise(res => {
+  return new Promise(done => {
     const f = new FileReader();
-    f.onload = () => res(f.result.split(',')[1]);
+    f.onload = () => done(f.result.split(',')[1]);
     f.readAsDataURL(new Blob([v]));
   });
 }
-
-$('mic').onclick = async () => {
-  if (recorder) { recorder.stop(); return; }
-  if (!await findMic()) return;
+let recorder = null;
+click('mic', async () => {
+  if (recorder) return recorder.stop();
+  const micId = await findMic();
+  if (!micId) return;
   const stream = await navigator.mediaDevices.getUserMedia({audio: {deviceId: {exact: micId}}});
   const chunks = [];
   recorder = new MediaRecorder(stream);
@@ -205,6 +288,36 @@ $('mic').onclick = async () => {
     stream.getTracks().forEach(t => t.stop());
     recorder = null;
     $('mic').textContent = 'Говорить в микрофон очков';
-    gemini('Ответь на вопрос из аудио.', await toWav(new Blob(chunks)), $('auto').checked);
+    try { gemini('Ответь на вопрос из аудио.', await toWav(new Blob(chunks)), $('auto').checked); }
+    catch { status('Не получилось обработать запись'); }
   };
-  recor
+  recorder.start();
+  $('mic').textContent = 'Стоп и отправить';
+});
+
+/* ---------- озвучка ---------- */
+function loadVoices() {
+  $('voice').innerHTML = '';
+  speechSynthesis.getVoices().forEach((v, i) =>
+    $('voice').add(new Option(`${v.name} (${v.lang})`, i, false, v.lang.startsWith('ru'))));
+}
+loadVoices();
+speechSynthesis.onvoiceschanged = loadVoices;
+
+async function speak(text, slow) {
+  if (!await findMic()) return;
+  speechSynthesis.cancel();
+  (text.match(/[^.!?\n]+[.!?]*/g) || []).forEach(part => {
+    const u = new SpeechSynthesisUtterance(part);
+    const v = speechSynthesis.getVoices()[$('voice').value];
+    if (v) { u.voice = v; u.lang = v.lang; }
+    u.rate = slow ? 0.7 : +$('rate').value;
+    speechSynthesis.speak(u);
+  });
+}
+$('rate').oninput = () => $('rv').textContent = $('rate').value;
+click('say', () => speak($('text').value));
+$('stop').onclick = () => speechSynthesis.cancel();
+</script>
+</body>
+</html>
